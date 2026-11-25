@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #181818; background: #fff; }
+    body { margin: 0; width: 300px; }
+    header { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 16px 12px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.5px; }
+    header a { font-size: 12px; color: #777; text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+    ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #ededed; }
+    li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid #ededed; }
+    .text { flex: 1; min-width: 0; }
+    .title { font-size: 14px; }
+    .description { margin-top: 3px; font-size: 12px; line-height: 1.4; color: #777; }
+    .switch { position: relative; flex-shrink: 0; width: 34px; height: 20px; margin-top: 1px; }
+    .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 10px; background: #d6d6d6; transition: background 120ms; pointer-events: none; }
+    .switch span::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: translate 120ms; }
+    .switch input:checked + span { background: #000; }
+    .switch input:checked + span::after { translate: 14px 0; }
+    .switch input:focus-visible + span { outline: 2px solid #17643a; outline-offset: 2px; }
+    .empty { padding: 16px; font-size: 13px; color: #777; }
+    footer { padding: 10px 16px 14px; font-size: 12px; line-height: 1.4; color: #777; }
+    footer button { all: unset; color: #181818; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header><h1>Amproved</h1><a href="https://amproved.eliot.sh" target="_blank">Changelog</a></header>
+  <ul id="features"></ul>
+  <footer id="status"></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

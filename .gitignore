@@ -1,0 +1,5 @@
+dist/
+extension/dev.json
+node_modules/
+.wrangler/
+.build/

@@ -1,0 +1,10 @@
+// amproved.eliot.sh: the site, the published features, and the extension zip, as static assets.
+// Deploy with `bun scripts/build.mjs && bunx wrangler deploy`.
+{
+  "name": "amproved",
+  "account_id": "345f100f6eb4d67676c3ef508d72707f",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "amproved.eliot.sh", "custom_domain": true }],
+  "workers_dev": true
+}
