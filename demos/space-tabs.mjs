@@ -1,5 +1,5 @@
 // Records the "keep your tab in each Space" demo in the SFO tab, with every text and image blurred
-// except the Space names, so nothing being worked on shows. Starts and ends on SFO's own tab, so it
+// except the Space names and tab names, so nothing being worked on shows. Starts and ends on SFO's own tab, so it
 // loops. AppDrop is the other Space.
 //   SIZE=1920x1280 bun demos/space-tabs.mjs <tabId> <framesDir>   then demos/encode.sh <framesDir> <out.mp4>
 import { call, connect, sleep } from './lib.mjs';
@@ -13,7 +13,8 @@ const space = (id) => `a[data-sidebar-thread-id="${id}"]`;
 const tab = (key) => `[data-thread-main-pane] [data-pane-tab-strip] [data-scrollable-tab-id="${key}"] [role=tab]`;
 
 const REDACT = `
-  html.amp-demo-redact body * { color: transparent !important; text-shadow: 0 0 7px rgb(0 0 0 / 0.45) !important; }
+  html.amp-demo-redact body *:not([data-pane-tab-strip], [data-pane-tab-strip] *) { color: transparent !important; text-shadow: 0 0 7px rgb(0 0 0 / 0.45) !important; }
+  html.amp-demo-redact [data-pane-tab-strip] canvas { filter: none !important; }
   html.amp-demo-redact img, html.amp-demo-redact canvas, html.amp-demo-redact video { filter: blur(14px) !important; }
   html.amp-demo-redact a[data-sidebar-group-id="project-pucks"][data-thread-row-depth="0"],
   html.amp-demo-redact a[data-sidebar-group-id="project-pucks"][data-thread-row-depth="0"] * { color: CanvasText !important; text-shadow: none !important; }
@@ -26,7 +27,8 @@ const setup = await evalJS(`
   sessionStorage.removeItem('amproved:space-tabs');
   const style = document.createElement('style');
   style.id = 'amp-demo-redact';
-  style.textContent = ${JSON.stringify(REDACT)};
+  const stripColor = getComputedStyle(document.querySelector('[data-pane-tab-strip]')).color;
+  style.textContent = ${JSON.stringify(REDACT)} + \`html.amp-demo-redact [data-pane-tab-strip] { color: \${stripColor} !important; }\`;
   document.head.append(style);
   document.documentElement.classList.add('amp-demo-redact');
   const picked = document.querySelector('[data-thread-main-pane] [data-pane-tab-strip] [data-scrollable-tab-id^="thread:"]')?.dataset.scrollableTabId;
