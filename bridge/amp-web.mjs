@@ -42,6 +42,12 @@ try {
     case 'sync':
       print(await call(command));
       break;
+    case 'open-window':
+      print(await call('openWindow', { url: args[0] }));
+      break;
+    case 'close-window':
+      print(await call('closeWindow', { windowId: Number(args[0]) }));
+      break;
     case 'reload-extension':
       print(await call('reloadExtension'));
       break;

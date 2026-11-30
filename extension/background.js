@@ -246,6 +246,18 @@ const handlers = {
     return true;
   },
 
+  // A scratch Amp page in its own minimized, unfocused window, for experiments that click around
+  // without touching the tabs being worked in. `closeWindow` with its windowId removes it.
+  async openWindow({ url = 'https://ampcode.com/' }) {
+    const win = await chrome.windows.create({ url, focused: false, state: 'minimized' });
+    return { windowId: win.id, tabId: win.tabs[0].id };
+  },
+
+  async closeWindow({ windowId }) {
+    await chrome.windows.remove(windowId);
+    return true;
+  },
+
   async reloadExtension() {
     setTimeout(() => chrome.runtime.reload(), 100);
     return true;
