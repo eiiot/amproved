@@ -192,12 +192,18 @@
     bar.querySelector('.amp-peek-expand').addEventListener('click', () => endPeek(false));
     bar.querySelector('.amp-peek-close').addEventListener('click', () => endPeek(true));
     backdrop.addEventListener('click', () => endPeek(true));
+    // The thread's title, over the card's top-left corner: from the card or row that was clicked at
+    // once, then from Amp's own (hidden) tab chip for the thread once it exists.
+    const title = document.createElement('div');
+    title.className = 'amp-peek-title';
+    title.textContent =
+      row.querySelector('[data-amp-thread-link-text], [data-worker-thread-title]')?.textContent.trim() ?? '';
 
     // The snapshot goes right after the live pane, so Amp's styles that depend on the pane's
     // ancestors (its padding, its background) apply to it the same way. The backdrop and buttons go
     // inside .app-frame (z-index: 2), the stacking context the live pane's z-index counts in; fixed
     // positioning still places them against the viewport, over the rail too.
-    (pane.closest('.app-frame') ?? app).append(backdrop, shell, bar);
+    (pane.closest('.app-frame') ?? app).append(backdrop, shell, bar, title);
 
     const style = document.createElement('style');
     style.textContent = `[data-scrollable-tab-id="thread:${id}"] { display: none !important; }`;
@@ -210,9 +216,11 @@
       const here = new URLSearchParams(location.search).get('thread') === id;
       if (here) seen = true;
       else if (seen) endPeek(false);
+      const chip = tabFor(`thread:${id}`)?.textContent.trim();
+      if (chip && chip !== title.textContent) title.textContent = chip;
     }, 200);
 
-    const current = (peek = { id, prevTab, snapshot, style, parts: [backdrop, shell, bar], watch, opened: false });
+    const current = (peek = { id, prevTab, snapshot, style, parts: [backdrop, shell, bar, title], watch, opened: false });
     afterPaint(() => {
       if (peek !== current) return;
       current.opened = true;
@@ -317,6 +325,14 @@
       color: #fff; background: rgb(0 0 0 / 0.35); backdrop-filter: blur(8px); cursor: default;
     }
     .amp-peek-bar button:hover { background: rgb(0 0 0 / 0.55); }
+    .amp-peek-title {
+      position: fixed; top: calc(6vh - 34px); left: 7vw; max-width: calc(86vw - 80px); z-index: 2147483646;
+      height: 28px; line-height: 28px; padding: 0 10px; border-radius: 8px; box-sizing: border-box;
+      font: 500 13px/28px system-ui, sans-serif; color: #fff; background: rgb(0 0 0 / 0.35); backdrop-filter: blur(8px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+      animation: amp-peek-fade 160ms ease;
+    }
+    .amp-peek-title:empty { display: none; }
   `;
   // At document start there may be no element to add it to yet; then it goes in on first use.
   const ensureStyle = () => page.isConnected || (document.head ?? document.documentElement)?.append(page);
