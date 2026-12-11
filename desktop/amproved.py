@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import threading
 import time
 import urllib.parse
@@ -92,6 +93,7 @@ class Amproved:
         path = flow.request.path.split("?")[0][len(PREFIX):]
         js = {"content-type": "text/javascript; charset=utf-8", "cache-control": "no-store"}
         if path == "loader.js":
+            print(f"{time.strftime('%H:%M:%S')} loader.js for {flow.request.headers.get('referer', '?')}", file=sys.stderr, flush=True)
             with open(LOADER, encoding="utf-8") as f:
                 loader = f.read().replace("__CATALOG__", json.dumps(self.catalog()))
             flow.response = http.Response.make(200, loader, js)
