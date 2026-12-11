@@ -16,7 +16,7 @@ MITMDUMP=$(command -v mitmdump || echo /opt/homebrew/bin/mitmdump)
 [ -x "$MITMDUMP" ] || { echo "Needs mitmproxy: brew install mitmproxy" >&2; exit 1; }
 
 mkdir -p "$CONF"
-cp "$(dirname "$0")/amproved.py" "$DIR/amproved.py"
+cp "$(dirname "$0")/amproved.py" "$(dirname "$0")/loader.js" "$DIR/"
 
 # The name constraint limits what this authority can vouch for to ampcode.com, so trusting it
 # exposes no other site even if its key leaked.

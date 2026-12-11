@@ -6,13 +6,15 @@ proxy, which sees only ampcode.com (proxy.pac sends nothing else to it), adds th
 - Every ampcode.com page gets <script src="/__amproved/loader.js"> at the top of <head>. The page's
   security policy already allows scripts from its own origin, so it needs no change.
 - The proxy answers /__amproved/* itself; those requests never reach Amp's servers. loader.js runs
-  the published features (FEATURES, refreshed every 30 seconds), then checks every 30 seconds and
-  runs the ones that changed, as the extension does in open tabs.
+  the published features (FEATURES, refreshed every 30 seconds) that are not turned off in its
+  Amproved settings tab, and runs again the ones that change, as the extension does in open tabs.
 - Its second listener, PAC_PORT, serves proxy.pac for the system's automatic proxy setting.
 """
 
 import hashlib
 import json
+import os
+import re
 import threading
 import time
 import urllib.parse
@@ -32,39 +34,7 @@ PAC = f"""function FindProxyForURL(url, host) {{
 }}
 """
 
-# Runs at document start. `run` adds a feature's script; each feature tears down its previous copy
-# itself, and a feature that was removed gets its teardown event.
-LOADER = r"""
-(() => {
-  const known = (window.__amproved ??= { versions: {} }).versions;
-  const run = (name, v) => {
-    const s = document.createElement('script');
-    s.src = '/__amproved/feature/' + encodeURIComponent(name) + '.js?v=' + v;
-    s.async = false;
-    (document.head || document.documentElement).append(s);
-    s.remove();
-  };
-  const apply = (versions) => {
-    for (const name of Object.keys(known)) {
-      if (!(name in versions)) {
-        window.dispatchEvent(new Event('amp-tweaks:teardown:' + name));
-        delete known[name];
-      }
-    }
-    for (const [name, v] of Object.entries(versions)) {
-      if (known[name] !== v) run(name, v);
-      known[name] = v;
-    }
-  };
-  apply(__VERSIONS__);
-  setInterval(() => {
-    fetch('/__amproved/versions.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((v) => v && apply(v))
-      .catch(() => {});
-  }, 30000);
-})();
-"""
+LOADER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loader.js")
 
 
 class Amproved:
@@ -97,8 +67,20 @@ class Amproved:
 
         threading.Thread(target=work, daemon=True).start()
 
-    def versions(self):
-        return {name: hashlib.sha256(code.encode()).hexdigest()[:16] for name, code in self.features.items()}
+    def catalog(self):
+        def tag(code, name):
+            m = re.search(rf"^// @{name} (.+)$", code, re.M)
+            return m.group(1).strip() if m else ""
+
+        return [
+            {
+                "name": name,
+                "title": tag(code, "title") or name,
+                "description": tag(code, "description"),
+                "version": hashlib.sha256(code.encode()).hexdigest()[:16],
+            }
+            for name, code in self.features.items()
+        ]
 
     def request(self, flow: http.HTTPFlow):
         if flow.client_conn.sockname[1] == PAC_PORT:
@@ -110,10 +92,12 @@ class Amproved:
         path = flow.request.path.split("?")[0][len(PREFIX):]
         js = {"content-type": "text/javascript; charset=utf-8", "cache-control": "no-store"}
         if path == "loader.js":
-            flow.response = http.Response.make(200, LOADER.replace("__VERSIONS__", json.dumps(self.versions())), js)
-        elif path == "versions.json":
+            with open(LOADER, encoding="utf-8") as f:
+                loader = f.read().replace("__CATALOG__", json.dumps(self.catalog()))
+            flow.response = http.Response.make(200, loader, js)
+        elif path == "catalog.json":
             flow.response = http.Response.make(
-                200, json.dumps(self.versions()), {"content-type": "application/json", "cache-control": "no-store"}
+                200, json.dumps(self.catalog()), {"content-type": "application/json", "cache-control": "no-store"}
             )
         elif path.startswith("feature/") and path.endswith(".js"):
             code = self.features.get(urllib.parse.unquote(path[len("feature/"):-3]))
