@@ -122,6 +122,7 @@ class Amproved:
             return
         i += len("<head>")
         flow.response.text = html[:i] + '<script src="/__amproved/loader.js"></script>' + html[i:]
+        print(f"{time.strftime('%H:%M:%S')} injected into {flow.request.path}", file=sys.stderr, flush=True)
         self.refresh_soon()
 
 

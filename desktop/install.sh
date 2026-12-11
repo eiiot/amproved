@@ -33,7 +33,7 @@ if [ ! -f "$CONF/mitmproxy-ca.pem" ]; then
 fi
 
 mkdir -p "$HOME/Library/LaunchAgents"
-cat > "$PLIST" <<EOF
+cat > "$PLIST.new" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -56,10 +56,19 @@ cat > "$PLIST" <<EOF
 </dict>
 </plist>
 EOF
-launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-while launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; do sleep 0.2; done
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Proxy running on 127.0.0.1:47824 (log: $DIR/proxy.log)"
+# A running proxy reloads amproved.py by itself when it changes, so it is restarted only when its
+# settings change: while it restarts, macOS sends Amp straight to ampcode.com (the PAC file's
+# DIRECT fallback) and keeps doing so for a while after it is back.
+if cmp -s "$PLIST.new" "$PLIST" && launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then
+  rm "$PLIST.new"
+  echo "Proxy updated in place (log: $DIR/proxy.log)"
+else
+  mv "$PLIST.new" "$PLIST"
+  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+  while launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; do sleep 0.2; done
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
+  echo "Proxy running on 127.0.0.1:47824 (log: $DIR/proxy.log)"
+fi
 
 [ "${1:-}" = --proxy ] && exit 0
 
