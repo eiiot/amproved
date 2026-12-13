@@ -115,13 +115,18 @@ class Amproved:
         if not flow.response.headers.get("content-type", "").startswith("text/html") or flow.response.status_code != 200:
             return
         html = flow.response.get_text(strict=False)
-        if html is None or "/__amproved/loader.js" in html:
+        if html is None:
             return
         i = html.find("<head>")
         if i < 0:
             return
         i += len("<head>")
-        flow.response.text = html[:i] + '<script src="/__amproved/loader.js"></script>' + html[i:]
+        # Only the tag right after <head> counts as already injected: a page can quote the tag in
+        # its text, such as a thread about Amproved.
+        tag = '<script src="/__amproved/loader.js"></script>'
+        if html.startswith(tag, i):
+            return
+        flow.response.text = html[:i] + tag + html[i:]
         print(f"{time.strftime('%H:%M:%S')} injected into {flow.request.path}", file=sys.stderr, flush=True)
         self.refresh_soon()
 
