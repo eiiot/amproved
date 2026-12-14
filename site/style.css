@@ -18,6 +18,7 @@ h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 500; letter-spac
 .download:hover { background: #222; color: #fff; }
 .download:active { background: #333; }
 .install { margin-top: 32px; font-size: 15px; line-height: 1.6; color: #444; }
+.install + .install { margin-top: 12px; }
 .install summary { cursor: pointer; color: #181818; width: max-content; }
 .install ol { margin: 12px 0 8px; padding-left: 20px; }
 .install p { margin: 0; max-width: 640px; color: #777; }

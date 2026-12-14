@@ -5,6 +5,8 @@
 #
 #   sh desktop/install.sh          everything; macOS asks for your password to trust the certificate
 #   sh desktop/install.sh --proxy  only the proxy and certificate, without touching system settings
+#
+# Without a checkout: curl -fsSL https://amproved.eliot.sh/desktop/install.sh | sh
 set -eu
 
 DIR="$HOME/Library/Application Support/Amproved"
@@ -16,7 +18,15 @@ MITMDUMP=$(command -v mitmdump || echo /opt/homebrew/bin/mitmdump)
 [ -x "$MITMDUMP" ] || { echo "Needs mitmproxy: brew install mitmproxy" >&2; exit 1; }
 
 mkdir -p "$CONF"
-cp "$(dirname "$0")/amproved.py" "$(dirname "$0")/loader.js" "$DIR/"
+# Beside a checkout it copies the proxy's files; run through `curl | sh` it downloads them.
+HERE=$(dirname "$0")
+for f in amproved.py loader.js; do
+  if [ -f "$HERE/$f" ]; then
+    cp "$HERE/$f" "$DIR/$f"
+  else
+    curl -fsSL "https://amproved.eliot.sh/desktop/$f" -o "$DIR/$f"
+  fi
+done
 
 # The name constraint limits what this authority can vouch for to ampcode.com, so trusting it
 # exposes no other site even if its key leaked.

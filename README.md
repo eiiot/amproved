@@ -11,7 +11,7 @@ Not affiliated with Amp.
 3. Click Load unpacked and choose the `amproved` folder.
 4. On the page that opens, turn on Allow User Scripts. With it on, new features arrive without reinstalling.
 
-For the Amp desktop app, `sh desktop/install.sh` runs a local proxy that adds the same features to ampcode.com. It needs mitmproxy (`brew install mitmproxy`) and asks for your password to trust a certificate that only covers ampcode.com. `sh desktop/uninstall.sh` removes it.
+For the Amp desktop app, `curl -fsSL https://amproved.eliot.sh/desktop/install.sh | sh` (or `sh desktop/install.sh` in a checkout) runs a local proxy that adds the same features to ampcode.com. It needs mitmproxy (`brew install mitmproxy`) and asks for your password to trust a certificate that only covers ampcode.com. `sh desktop/uninstall.sh` removes it.
 
 ## How it works
 

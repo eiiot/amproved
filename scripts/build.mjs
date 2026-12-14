@@ -12,6 +12,9 @@ const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(root, 'site'), dist, { recursive: true });
 
+// The desktop proxy's files, so `curl -fsSL https://amproved.eliot.sh/desktop/install.sh | sh` works.
+cpSync(join(root, 'desktop'), join(dist, 'desktop'), { recursive: true });
+
 const features = readdirSync(join(root, 'features'))
   .filter((f) => f.endsWith('.js'))
   .sort()
@@ -43,6 +46,6 @@ rmSync(join(root, '.build'), { recursive: true, force: true });
 
 writeFileSync(
   join(dist, '_headers'),
-  `/features.json\n  Cache-Control: no-store\n  Access-Control-Allow-Origin: *\n/amproved.zip\n  Cache-Control: no-cache\n`,
+  `/desktop/*\n  Cache-Control: no-cache\n/features.json\n  Cache-Control: no-store\n  Access-Control-Allow-Origin: *\n/amproved.zip\n  Cache-Control: no-cache\n`,
 );
 console.log(`dist/ built: ${features.length} feature(s), version ${version}`);

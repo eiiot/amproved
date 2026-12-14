@@ -43,6 +43,16 @@
       <p>I am shipping updates to Amproved quite frequently, so user scripts allow you to avoid reinstalling the extension every time something changes. If you don't want updates, you're welcome to leave this off.</p>
     </details>
 
+    <details class="install">
+      <summary>Install for the Amp desktop app</summary>
+      <ol>
+        <li>Install mitmproxy: <code>brew install mitmproxy</code></li>
+        <li>Run <code>curl -fsSL https://amproved.eliot.sh/desktop/install.sh | sh</code> and enter your password when macOS asks.</li>
+        <li>Quit and reopen Amp.</li>
+      </ol>
+      <p>The desktop app can't load extensions, so this runs a small proxy on your Mac that adds Amproved to ampcode.com. Only ampcode.com goes through it, and its certificate only works for ampcode.com. Turn features on and off in Amp's settings, under the Amproved tab. To remove it, run <code>curl -fsSL https://amproved.eliot.sh/desktop/uninstall.sh | sh</code>.</p>
+    </details>
+
     <ol class="timeline">
       <li class="entry" id="sidebar-peek">
         <div class="meta">
