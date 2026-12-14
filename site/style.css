@@ -6,7 +6,8 @@ a:hover { color: #000; }
 a:focus-visible, video:focus-visible, summary:focus-visible { outline: 2px solid #17643a; outline-offset: 5px; }
 .home { max-width: 1160px; margin: 0 auto; padding: 88px 32px 40px; }
 .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 500; letter-spacing: -1.5px; line-height: 1.2; }
+h1 { display: flex; align-items: center; gap: .3em; margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 500; letter-spacing: -1.5px; line-height: 1.2; }
+.logo { width: .9em; height: .9em; flex-shrink: 0; }
 .lede { margin: 12px 0 0; max-width: 640px; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35; letter-spacing: -.3px; color: #555; }
 .actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
 .download, .github { justify-content: center; }
