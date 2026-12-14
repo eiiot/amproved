@@ -8,6 +8,11 @@ a:focus-visible, video:focus-visible, summary:focus-visible { outline: 2px solid
 .masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 500; letter-spacing: -1.5px; line-height: 1.2; }
 .lede { margin: 12px 0 0; max-width: 640px; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.35; letter-spacing: -.3px; color: #555; }
+.actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.download, .github { justify-content: center; }
+.github { display: inline-flex; align-items: center; padding: 13px 20px; background: #fff; color: #000; border: 1px solid #000; font-size: 16px; font-weight: 600; line-height: 20px; text-decoration: none; }
+.github:hover { background: #f4f4f4; color: #000; }
+.github:active { background: #ebebeb; }
 .download { display: inline-flex; align-items: center; flex-shrink: 0; padding: 14px 20px; background: #000; color: #fff; font-size: 16px; font-weight: 600; line-height: 20px; text-decoration: none; }
 .download:hover { background: #222; color: #fff; }
 .download:active { background: #333; }
@@ -32,6 +37,7 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 650px) {
   .home { padding: 48px 20px 32px; }
   .masthead { flex-direction: column; gap: 20px; }
+  .actions { align-self: flex-start; }
   /* The extension is for desktop browsers. */
   .download, .install { display: none; }
   .entry { grid-template-columns: 1fr; gap: 12px; padding: 32px 0; }
